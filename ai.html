@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投籃不再憑運氣：我的 AI 投籃日誌</title>
+    <!-- 引入 Google Fonts：Noto Sans TC 與 JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#FAF9F6',
+                        ink: '#2D3134',
+                        muted: '#6B7280',
+                        accent: '#D96B27',      /* 籃球陶橘色 */
+                        accentLight: '#FDF2EB',
+                        sage: '#4A7C59',        /* 鼠尾草綠 */
+                        sageLight: '#EEF4F0',
+                        borderSoft: '#E5E7EB',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 溫暖米白色紙張搭配極淡點陣紋理 */
+        body {
+            background-color: #FAF9F6;
+            background-image: radial-gradient(#D1D5DB 0.8px, transparent 0.8px);
+            background-size: 24px 24px;
+            color: #2D3134;
+        }
+        /* 精緻筆記卡片陰影 */
+        .note-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 2px 8px rgba(45, 49, 52, 0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .note-card:hover {
+            box-shadow: 0 6px 16px rgba(45, 49, 52, 0.06);
+        }
+        /* 便條紙膠帶裝飾 */
+        .tape {
+            background-color: rgba(217, 107, 39, 0.14);
+            backdrop-filter: blur(2px);
+        }
+        /* 隱藏水平滾動條（手機端頁籤） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-accentLight selection:text-accent">
+
+    <!-- 頂部簡約透明感導覽列 -->
+    <header class="sticky top-0 z-50 bg-[#FAF9F6]/85 backdrop-blur-md border-b border-borderSoft">
+        <div class="max-w-5xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#top" class="flex items-center gap-2.5 group">
+                <span class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center font-mono text-xs font-semibold shadow-sm group-hover:scale-105 transition">
+                    AI
+                </span>
+                <span class="font-bold tracking-tight text-ink text-sm sm:text-base">
+                    AI 投籃日誌
+                </span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-muted">
+                <a href="#motivation" class="hover:text-accent transition">研究動機</a>
+                <a href="#timeline" class="hover:text-accent transition">18週日誌</a>
+                <a href="#analysis" class="hover:text-accent transition">姿勢分析</a>
+                <a href="#data" class="hover:text-accent transition">命中率數據</a>
+                <a href="#deliverables" class="hover:text-accent transition">成果與反思</a>
+            </nav>
+            <div class="text-xs font-mono text-muted bg-white border border-borderSoft px-2.5 py-1 rounded-full">
+                115 自主學習
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="max-w-5xl mx-auto px-5 sm:px-6 py-10 sm:py-16 space-y-20 sm:space-y-24">
+
+        <!-- 1. 封面筆記區 (Hero Section) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-borderSoft text-xs font-medium text-muted shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-sage"></span>
+                    115 學年度自主學習日誌 · 體育 × 資訊科技 × 數學
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight text-ink">
+                    投籃不再憑運氣：<br>
+                    <span class="text-accent">我的 AI 投籃日誌</span>
+                </h1>
+                <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+                    記錄從發現動作問題、AI 輔助姿勢分析到持續練習與數據驗證的 18 週實作歷程。用科學的方法，一步步把「感覺」變成穩定的命中率。
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a href="#timeline" class="px-5 py-2.5 rounded-xl bg-accent text-white font-medium text-sm hover:bg-[#c25b1d] transition shadow-sm flex items-center gap-2">
+                        <span>瀏覽 18 週日誌</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="#data" class="px-5 py-2.5 rounded-xl bg-white border border-borderSoft text-ink font-medium text-sm hover:border-ink/30 transition shadow-sm">
+                        查看命中率數據
+                    </a>
+                </div>
+            </div>
+
+            <!-- 精緻筆記摘要卡 -->
+            <div class="lg:col-span-5">
+                <div class="note-card rounded-2xl p-6 relative overflow-hidden">
+                    <div class="tape w-20 h-5 absolute -top-2 right-8 rotate-3 rounded-sm"></div>
+                    <div class="flex items-center justify-between border-b border-dashed border-borderSoft pb-3 mb-4">
+                        <span class="font-mono text-xs uppercase tracking-wider text-muted">LAB NOTE SUMMARY</span>
+                        <span class="font-mono text-xs text-sage bg-sageLight px-2 py-0.5 rounded-md font-medium">● 進行中</span>
+                    </div>
+                    <dl class="space-y-3.5 text-sm">
+                        <div class="flex justify-between items-center">
+                            <dt class="text-muted">紀錄作者</dt>
+                            <dd class="font-medium text-ink">專題作者（匿名紀錄）</dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-muted">計畫週期</dt>
+                            <dd class="font-mono font-medium text-ink">Week 01 – Week 18</dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-muted">目前進度</dt>
+                            <dd class="font-mono text-accent font-semibold">W01 準備階段</dd>
+                        </div>
+                        <div class="pt-2 border-t border-dashed border-borderSoft">
+                            <dt class="text-xs text-muted mb-1.5">目標核心</dt>
+                            <dd class="text-ink leading-relaxed bg-[#FAF9F6] p-3 rounded-xl border border-borderSoft/80 text-xs sm:text-sm">
+                                結合影片拍攝、AI 骨架辨識與命中率統計，量化修正前後的投籃表現差異。
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 專題動機與核心目標 (Motivation & Goals) -->
+        <section id="motivation" class="scroll-mt-24 space-y-8">
+            <div class="space-y-2">
+                <span class="font-mono text-xs font-semibold text-accent uppercase tracking-widest">01 / Motivation & Goals</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-ink">研究動機與核心目標</h2>
+                <p class="text-muted max-w-2xl leading-relaxed">
+                    我對籃球很有興趣，希望透過科技工具突破單純靠感覺練習的盲點，利用 AI 分析投籃姿勢，找出問題並有系統地提升投籃技術。
+                </p>
+            </div>
+
+            <!-- 三大研究目的卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="note-card rounded-2xl p-6 space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-accentLight text-accent flex items-center justify-center font-mono font-bold text-sm">
+                        01
+                    </div>
+                    <h3 class="text-lg font-bold text-ink">AI 姿勢分析</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        透過 AI 工具觀察投籃動作特徵，分析手肘角度、出手點與穩定度，找出可優先改善的項目。
+                    </p>
+                </div>
+                <div class="note-card rounded-2xl p-6 space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-sageLight text-sage flex items-center justify-center font-mono font-bold text-sm">
+                        02
+                    </div>
+                    <h3 class="text-lg font-bold text-ink">投籃數據紀錄</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        設計標準化的紀錄表，系統性記錄每次練習的投籃距離、投籃總數、命中次數與命中率。
+                    </p>
+                </div>
+                <div class="note-card rounded-2xl p-6 space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#F3F4F6] text-ink flex items-center justify-center font-mono font-bold text-sm">
+                        03
+                    </div>
+                    <h3 class="text-lg font-bold text-ink">前後表現比較</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        運用圖表與統計數據量化練習前後的變化，客觀驗證姿勢調整後的實際進步情況。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 設備與工具清單 (Tag 標籤樣式) -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                <span class="text-xs font-mono text-muted mr-2 uppercase">Equipment & Tools :</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-white border border-borderSoft text-xs sm:text-sm text-ink shadow-sm">📱 手機 / 平板</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-white border border-borderSoft text-xs sm:text-sm text-ink shadow-sm">🏀 籃球與籃球場</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-white border border-borderSoft text-xs sm:text-sm text-ink shadow-sm"> tripod 拍攝支架</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-white border border-borderSoft text-xs sm:text-sm text-ink shadow-sm">🤖 AI 姿勢分析工具</span>
+            </div>
+        </section>
+
+        <!-- 3. 18 週自主學習時間軸 (Interactive Timeline) -->
+        <section id="timeline" class="scroll-mt-24 space-y-6">
+            <div class="space-y-2">
+                <span class="font-mono text-xs font-semibold text-accent uppercase tracking-widest">02 / 18-Week Timeline</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-ink">18 週自主學習時間軸</h2>
+                <p class="text-sm sm:text-base text-muted">
+                    點擊下方頁籤，篩選各階段的實作規劃與研究步驟。
+                </p>
+            </div>
+
+            <!-- 階段篩選頁籤 -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+                <button onclick="filterTimeline('all')" data-phase="all" class="phase-btn active shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-ink text-white border-ink">
+                    全部階段 (18週)
+                </button>
+                <button onclick="filterTimeline('1')" data-phase="1" class="phase-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-muted border-borderSoft hover:border-ink/40">
+                    階段一：探索準備 (W1-6)
+                </button>
+                <button onclick="filterTimeline('2')" data-phase="2" class="phase-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-muted border-borderSoft hover:border-ink/40">
+                    階段二：基準建立 (W7-10)
+                </button>
+                <button onclick="filterTimeline('3')" data-phase="3" class="phase-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-muted border-borderSoft hover:border-ink/40">
+                    階段三：調整練習 (W11-14)
+                </button>
+                <button onclick="filterTimeline('4')" data-phase="4" class="phase-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-muted border-borderSoft hover:border-ink/40">
+                    階段四：成果發表 (W15-18)
+                </button>
+            </div>
+
+            <!-- 時間軸卡片容器（由 JS 動態渲染） -->
+            <div id="timeline-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 4. AI 姿勢分析筆記區 (Before / After 觀察對比) -->
+        <section id="analysis" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div class="space-y-2">
+                    <span class="font-mono text-xs font-semibold text-accent uppercase tracking-widest">03 / AI Posture Analysis</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-ink">AI 姿勢分析筆記區</h2>
+                </div>
+                <span class="text-xs font-mono bg-accentLight text-accent px-3 py-1 rounded-full self-start sm:self-auto">
+                    範例佔位內容 · 後續可替換真實截圖
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 左側：調整前基準影片 -->
+                <div class="note-card rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-[#F3F4F6] text-ink">BEFORE · W07-W09</span>
+                        <span class="text-xs text-muted">調整前基準影片</span>
+                    </div>
+                    <!-- 簡約 SVG 投籃骨架示意圖 -->
+                    <div class="bg-[#FAF9F6] rounded-xl border border-dashed border-borderSoft p-4 flex items-center justify-center h-48">
+                        <svg viewBox="0 0 220 150" class="w-full h-full max-w-[260px]" aria-label="調整前投籃姿勢角度示意圖">
+                            <!-- 參考地面線 -->
+                            <line x1="15" y1="135" x2="205" y2="135" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="4 4"/>
+                            <!-- 身體骨架 (略前傾、手肘外擴示意) -->
+                            <circle cx="95" cy="40" r="10" fill="none" stroke="#6B7280" stroke-width="2.5"/>
+                            <line x1="95" y1="50" x2="88" y2="90" stroke="#6B7280" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="88" y1="90" x2="72" y2="135" stroke="#6B7280" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="88" y1="90" x2="112" y2="135" stroke="#6B7280" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 手臂 -->
+                            <line x1="93" y1="58" x2="122" y2="66" stroke="#D96B27" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="122" y1="66" x2="135" y2="42" stroke="#D96B27" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 籃球 -->
+                            <circle cx="140" cy="34" r="9" fill="#FDF2EB" stroke="#D96B27" stroke-width="2"/>
+                            <!-- 角度標記 -->
+                            <text x="126" y="79" font-family="JetBrains Mono, monospace" font-size="10" fill="#D96B27">≈ 72° (待修正)</text>
+                        </svg>
+                    </div>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between border-b border-borderSoft/70 pb-1.5">
+                            <span class="text-muted">手肘角度</span>
+                            <span class="font-mono text-ink">待填入（例：略外擴）</span>
+                        </li>
+                        <li class="flex justify-between border-b border-borderSoft/70 pb-1.5">
+                            <span class="text-muted">出手點高度</span>
+                            <span class="font-mono text-ink">待填入（例：偏低）</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-muted">下肢發力穩定度</span>
+                            <span class="font-mono text-ink">待填入（例：起身晃動）</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 右側：調整後分析影片 -->
+                <div class="note-card rounded-2xl p-6 space-y-4 border-sage/30">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-sageLight text-sage">AFTER · W13</span>
+                        <span class="text-xs text-muted">調整後分析影片</span>
+                    </div>
+                    <!-- 簡約 SVG 投籃骨架示意圖 -->
+                    <div class="bg-[#FAF9F6] rounded-xl border border-dashed border-sage/40 p-4 flex items-center justify-center h-48">
+                        <svg viewBox="0 0 220 150" class="w-full h-full max-w-[260px]" aria-label="調整後投籃姿勢角度示意圖">
+                            <!-- 參考地面線 -->
+                            <line x1="15" y1="135" x2="205" y2="135" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="4 4"/>
+                            <!-- 身體骨架 (垂直穩定、高出手示意) -->
+                            <circle cx="95" cy="36" r="10" fill="none" stroke="#4A7C59" stroke-width="2.5"/>
+                            <line x1="95" y1="46" x2="95" y2="88" stroke="#4A7C59" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="95" y1="88" x2="80" y2="135" stroke="#4A7C59" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="95" y1="88" x2="110" y2="135" stroke="#4A7C59" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 手臂 (接近 90 度) -->
+                            <line x1="95" y1="54" x2="120" y2="54" stroke="#4A7C59" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="120" y1="54" x2="120" y2="24" stroke="#4A7C59" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 籃球 -->
+                            <circle cx="122" cy="14" r="9" fill="#EEF4F0" stroke="#4A7C59" stroke-width="2"/>
+                            <!-- 角度標記 -->
+                            <text x="125" y="60" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A7C59">≈ 90° (目標)</text>
+                        </svg>
+                    </div>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between border-b border-borderSoft/70 pb-1.5">
+                            <span class="text-muted">手肘角度</span>
+                            <span class="font-mono text-sage">待填入（例：維持垂直）</span>
+                        </li>
+                        <li class="flex justify-between border-b border-borderSoft/70 pb-1.5">
+                            <span class="text-muted">出手點高度</span>
+                            <span class="font-mono text-sage">待填入（例：穩定高點）</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-muted">下肢發力穩定度</span>
+                            <span class="font-mono text-sage">待填入（例：連貫發力）</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 優先改善項目便條紙區塊 -->
+            <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-5 sm:p-6 relative">
+                <div class="flex items-start gap-3">
+                    <span class="text-lg">📌</span>
+                    <div class="space-y-1.5">
+                        <h3 class="font-bold text-ink text-sm sm:text-base">優先改善項目（便條紙紀錄 · 範例）</h3>
+                        <p class="text-xs sm:text-sm text-[#6B5A2E] leading-relaxed">
+                            在 W10 完成初始影片 AI 分析後，會將 1～2 個最影響命中率的動作問題寫在這裡。例如：「投籃準備時手肘朝內收，出手後維持壓腕動作至球進籃框。」（目前為範例佔位文字，之後可直接修改 HTML 內容。）
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 命中率數據日誌 (Chart.js 互動圖表) -->
+        <section id="data" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div class="space-y-2">
+                    <span class="font-mono text-xs font-semibold text-accent uppercase tracking-widest">04 / Data & Statistics</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-ink">命中率數據日誌</h2>
+                </div>
+                <span class="text-xs font-mono bg-[#F3F4F6] text-muted px-3 py-1 rounded-full self-start sm:self-auto border border-borderSoft">
+                    範例預覽數據，之後可替換為真實紀錄
+                </span>
+            </div>
+
+            <!-- 圖表區 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="note-card rounded-2xl p-5 sm:p-6">
+                    <h3 class="font-bold text-ink text-sm mb-4">各階段命中率變化 (%)</h3>
+                    <div class="relative h-64">
+                        <canvas id="rateLineChart"></canvas>
+                    </div>
+                </div>
+                <div class="note-card rounded-2xl p-5 sm:p-6">
+                    <h3 class="font-bold text-ink text-sm mb-4">調整前後命中次數比較 (每組 50 球)</h3>
+                    <div class="relative h-64">
+                        <canvas id="compareBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 投籃紀錄表 -->
+            <div class="note-card rounded-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-borderSoft flex items-center justify-between bg-[#FAF9F6]/60">
+                    <h3 class="font-bold text-ink text-sm">投籃紀錄明細表（範例格式）</h3>
+                    <span class="font-mono text-xs text-muted">UNIT: SHOTS</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-borderSoft text-xs font-mono text-muted bg-[#FAF9F6]">
+                                <th class="py-3 px-5">階段 / 週次</th>
+                                <th class="py-3 px-5">投籃距離</th>
+                                <th class="py-3 px-5 text-right">總投籃數</th>
+                                <th class="py-3 px-5 text-right">命中次數</th>
+                                <th class="py-3 px-5 text-right">命中率 (%)</th>
+                                <th class="py-3 px-5">備註心得</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderSoft/70">
+                            <tr class="hover:bg-[#FAF9F6]/50 transition">
+                                <td class="py-3 px-5 font-mono font-medium">W07 (調整前)</td>
+                                <td class="py-3 px-5 text-muted">罰球線</td>
+                                <td class="py-3 px-5 text-right font-mono">50</td>
+                                <td class="py-3 px-5 text-right font-mono">19</td>
+                                <td class="py-3 px-5 text-right font-mono font-semibold text-accent">38.0%</td>
+                                <td class="py-3 px-5 text-muted text-xs">尚未調整姿勢，作為初始基準。</td>
+                            </tr>
+                            <tr class="hover:bg-[#FAF9F6]/50 transition">
+                                <td class="py-3 px-5 font-mono font-medium">W11 (練習期)</td>
+                                <td class="py-3 px-5 text-muted">罰球線</td>
+                                <td class="py-3 px-5 text-right font-mono">50</td>
+                                <td class="py-3 px-5 text-right font-mono">23</td>
+                                <td class="py-3 px-5 text-right font-mono font-semibold text-ink">46.0%</td>
+                                <td class="py-3 px-5 text-muted text-xs">開始刻意控制手肘位置，仍在適應。</td>
+                            </tr>
+                            <tr class="hover:bg-[#FAF9F6]/50 transition">
+                                <td class="py-3 px-5 font-mono font-medium">W12 (練習期)</td>
+                                <td class="py-3 px-5 text-muted">罰球線</td>
+                                <td class="py-3 px-5 text-right font-mono">50</td>
+                                <td class="py-3 px-5 text-right font-mono">26</td>
+                                <td class="py-3 px-5 text-right font-mono font-semibold text-ink">52.0%</td>
+                                <td class="py-3 px-5 text-muted text-xs">動作弧度較穩定，連續命中感增加。</td>
+                            </tr>
+                            <tr class="hover:bg-[#FAF9F6]/50 transition bg-sageLight/30">
+                                <td class="py-3 px-5 font-mono font-medium text-sage">W13 (調整後)</td>
+                                <td class="py-3 px-5 text-muted">罰球線</td>
+                                <td class="py-3 px-5 text-right font-mono">50</td>
+                                <td class="py-3 px-5 text-right font-mono">29</td>
+                                <td class="py-3 px-5 text-right font-mono font-semibold text-sage">58.0%</td>
+                                <td class="py-3 px-5 text-muted text-xs">完成第二次 AI 拍攝分析，整體進步。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 成果展示與反思區 (Deliverables & Reflection) -->
+        <section id="deliverables" class="scroll-mt-24 space-y-6">
+            <div class="space-y-2">
+                <span class="font-mono text-xs font-semibold text-accent uppercase tracking-widest">05 / Deliverables & Reflection</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-ink">成果展示與反思</h2>
+                <p class="text-sm sm:text-base text-muted">
+                    計畫書預定產出的四大成果項目，完成後可將連結或檔案嵌入下方卡片。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="note-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-accentLight text-accent flex items-center justify-center shrink-0 text-lg">🎬</div>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-ink text-sm sm:text-base">專題實作題目簡介影片</h3>
+                        <p class="text-xs sm:text-sm text-muted">介紹研究動機、研究目的、使用工具與研究方法。</p>
+                        <span class="inline-block font-mono text-[11px] text-muted bg-[#FAF9F6] px-2 py-0.5 rounded border border-borderSoft mt-1">狀態：籌備中</span>
+                    </div>
+                </div>
+                <div class="note-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-sageLight text-sage flex items-center justify-center shrink-0 text-lg">📐</div>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-ink text-sm sm:text-base">投籃姿勢分析資料</h3>
+                        <p class="text-xs sm:text-sm text-muted">整理 AI 分析結果、影片觀察與實際練習心得。</p>
+                        <span class="inline-block font-mono text-[11px] text-muted bg-[#FAF9F6] px-2 py-0.5 rounded border border-borderSoft mt-1">狀態：籌備中</span>
+                    </div>
+                </div>
+                <div class="note-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-[#F3F4F6] text-ink flex items-center justify-center shrink-0 text-lg">📄</div>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-ink text-sm sm:text-base">書面研究報告</h3>
+                        <p class="text-xs sm:text-sm text-muted">呈現研究方法、實際數據、前後比較、研究限制及心得反思。</p>
+                        <span class="inline-block font-mono text-[11px] text-muted bg-[#FAF9F6] px-2 py-0.5 rounded border border-borderSoft mt-1">狀態：籌備中</span>
+                    </div>
+                </div>
+                <div class="note-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-accentLight text-accent flex items-center justify-center shrink-0 text-lg">📽️</div>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-ink text-sm sm:text-base">紀錄片風格成果展示</h3>
+                        <p class="text-xs sm:text-sm text-muted">記錄從原本投籃問題、AI 輔助分析、反覆練習到成果比較的歷程。</p>
+                        <span class="inline-block font-mono text-[11px] text-muted bg-[#FAF9F6] px-2 py-0.5 rounded border border-borderSoft mt-1">狀態：籌備中</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 簡短研究限制與個人反思空白日誌欄 -->
+            <div class="note-card rounded-2xl p-6 space-y-3 border-dashed">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-ink text-sm sm:text-base">研究限制與個人反思（W16 紀錄欄）</h3>
+                    <span class="font-mono text-xs text-muted">JOURNAL ENTRY</span>
+                </div>
+                <div class="bg-[#FAF9F6] rounded-xl p-4 sm:p-5 border border-borderSoft text-sm text-muted leading-relaxed min-h-[110px]">
+                    （此處為空白日誌欄位，將於第 16 週填入研究過程中的限制，例如：場地光線與風速影響、單一拍攝角度限制、練習時間分配等，以及對這次自主學習的真實心得反思。）
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. 頁尾 (Footer) -->
+    <footer class="border-t border-borderSoft bg-white/60 mt-16">
+        <div class="max-w-5xl mx-auto px-5 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+            <p class="font-medium">AI 投籃日誌 · 匿名自主學習紀錄網站</p>
+            <p class="font-mono">Published on GitHub Pages</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript：時間軸渲染、篩選與 Chart.js 圖表 -->
+    <script>
+        // 18 週完整計畫資料
+        const timelineData = [
+            { week: 'W01', phase: '1', phaseName: '探索準備', title: '初始資料蒐集', desc: '初始蒐集相關運動資料' },
+            { week: 'W02', phase: '1', phaseName: '探索準備', title: 'AI 運動分析文獻', desc: '蒐集投籃姿勢、命中率及 AI 運動分析相關資料' },
+            { week: 'W03', phase: '1', phaseName: '探索準備', title: '工具與拍攝測試', desc: '認識 AI 姿勢分析工具，測試影片拍攝方式' },
+            { week: 'W04', phase: '1', phaseName: '探索準備', title: '設計紀錄表', desc: '設計投籃紀錄表，決定投籃距離、次數及紀錄項目' },
+            { week: 'W05', phase: '1', phaseName: '探索準備', title: '小規模試拍試投', desc: '進行小規模試拍與試投，確認流程是否可行' },
+            { week: 'W06', phase: '1', phaseName: '探索準備', title: '確認正式流程', desc: '依試行結果修正方法，確認正式研究流程' },
+            { week: 'W07', phase: '2', phaseName: '基準建立', title: '拍攝初始影片', desc: '拍攝初始投籃影片，記錄尚未調整姿勢時的表現' },
+            { week: 'W08', phase: '2', phaseName: '基準建立', title: '整理初始數據', desc: '整理初始命中次數、投籃總數及命中率' },
+            { week: 'W09', phase: '2', phaseName: '基準建立', title: 'AI 初始分析', desc: '使用 AI 分析初始投籃影片，觀察動作特徵' },
+            { week: 'W10', phase: '2', phaseName: '基準建立', title: '選定改善項目', desc: '整理投籃動作觀察結果，選定優先改善項目' },
+            { week: 'W11', phase: '3', phaseName: '調整練習', title: '執行調整練習', desc: '依照調整計畫進行投籃練習並記錄數據' },
+            { week: 'W12', phase: '3', phaseName: '調整練習', title: '持續穩定觀察', desc: '持續練習，觀察動作是否較穩定' },
+            { week: 'W13', phase: '3', phaseName: '調整練習', title: '調整後再分析', desc: '拍攝調整後的投籃影片，再次進行 AI 姿勢分析' },
+            { week: 'W14', phase: '3', phaseName: '調整練習', title: '彙整階段數據', desc: '整理各階段投籃次數、命中次數與命中率' },
+            { week: 'W15', phase: '4', phaseName: '成果發表', title: '數據比較圖表', desc: '製作前後數據比較圖表，分析表現變化' },
+            { week: 'W16', phase: '4', phaseName: '成果發表', title: '撰寫結果反思', desc: '撰寫研究結果、研究限制與個人反思' },
+            { week: 'W17', phase: '4', phaseName: '成果發表', title: '製作影片海報', desc: '製作專題簡介影片及成果海報，整理研究過程' },
+            { week: 'W18', phase: '4', phaseName: '成果發表', title: '完成發表準備', desc: '修正報告與展示內容，完成成果整理及發表準備' },
+        ];
+
+        const phaseColors = {
+            '1': 'bg-[#F3F4F6] text-ink',
+            '2': 'bg-accentLight text-accent',
+            '3': 'bg-sageLight text-sage',
+            '4': 'bg-[#EFF6FF] text-[#1D4ED8]'
+        };
+
+        function renderTimeline(filter = 'all') {
+            const grid = document.getElementById('timeline-grid');
+            const items = filter === 'all' ? timelineData : timelineData.filter(item => item.phase === filter);
+            grid.innerHTML = items.map(item => `
+                <article class="note-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-sm font-bold text-ink">${item.week}</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${phaseColors[item.phase]}">${item.phaseName}</span>
+                        </div>
+                        <h3 class="font-bold text-ink text-base">${item.title}</h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">${item.desc}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterTimeline(phase) {
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                if (btn.dataset.phase === phase) {
+                    btn.className = 'phase-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-ink text-white border-ink';
+                } else {
+                    btn.className = 'phase-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-muted border-borderSoft hover:border-ink/40';
+                }
+            });
+            renderTimeline(phase);
+        }
+
+        // 初始化時間軸
+        renderTimeline('all');
+
+        // 初始化 Chart.js 圖表 (範例數據)
+        const chartFontFamily = '"JetBrains Mono", "Noto Sans TC", sans-serif';
+
+        // 1. 折線圖：各階段命中率變化 (%)
+        const lineCtx = document.getElementById('rateLineChart').getContext('2d');
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['W07 調整前', 'W11 練習期', 'W12 練習期', 'W13 調整後'],
+                datasets: [{
+                    label: '命中率 (%)',
+                    data: [38, 46, 52, 58],
+                    borderColor: '#4A7C59',
+                    backgroundColor: 'rgba(74, 124, 89, 0.1)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#FFFFFF',
+                    pointBorderColor: '#4A7C59',
+                    pointBorderWidth: 2.5,
+                    pointRadius: 5,
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#2D3134',
+                        titleFont: { family: chartFontFamily },
+                        bodyFont: { family: chartFontFamily },
+                        callbacks: { label: ctx => ` 命中率: ${ctx.parsed.y}%` }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#F3F4F6' },
+                        ticks: { font: { family: chartFontFamily, size: 11 }, callback: v => v + '%' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: chartFontFamily, size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 2. 長條圖：調整前後命中次數比較
+        const barCtx = document.getElementById('compareBarChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['調整前基準 (W07)', '調整後成果 (W13)'],
+                datasets: [{
+                    label: '命中球數 (總共 50 球)',
+                    data: [19, 29],
+                    backgroundColor: ['#D96B27', '#4A7C59'],
+                    borderRadius: 8,
+                    barThickness: 56
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#2D3134',
+                        titleFont: { family: chartFontFamily },
+                        bodyFont: { family: chartFontFamily },
+                        callbacks: { label: ctx => ` 命中: ${ctx.parsed.y} / 50 球` }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 50,
+                        grid: { color: '#F3F4F6' },
+                        ticks: { font: { family: chartFontFamily, size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: chartFontFamily, size: 11 } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
